@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
+<title>Lumi — dein Deutsch-Partner</title>
+<meta name="theme-color" content="#E69A1F" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Lumi" />
+<link id="manifest" rel="manifest" />
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23FBF9F4'/%3E%3Ccircle cx='90' cy='62' r='10' fill='%23E69A1F'/%3E%3Ctext x='90' y='128' font-family='-apple-system,Segoe UI,sans-serif' font-size='86' font-weight='800' fill='%23221F1A' text-anchor='middle'%3ELumi%3C/text%3E%3C/svg%3E" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23E69A1F'/%3E%3C/svg%3E" />
+<style>
+  :root{
+    --paper:#FBF9F4; --ink:#221F1A; --ink-soft:#6B655C; --surface:#FFFFFF;
+    --line:#ECE7DC; --line-2:#E0D9CB;
+    --honey:#E69A1F; --honey-deep:#C77F12; --honey-wash:#FCF1DC;
+    --sage:#3C8C6E; --sage-wash:#E7F2EC;
+    --clay:#CF6B45; --clay-wash:#FBEDE6;
+    --slate:#5E6B86; --slate-wash:#EDEFF4;
+    --r-sm:10px; --r-md:16px; --r-lg:22px; --r-pill:999px;
+    --sh-1:0 1px 2px rgba(34,31,26,.05), 0 1px 1px rgba(34,31,26,.04);
+    --sh-2:0 6px 22px rgba(34,31,26,.08), 0 2px 6px rgba(34,31,26,.05);
+    --fs-0:.74rem; --fs-1:.83rem; --fs-2:.95rem; --fs-3:1.06rem; --fs-4:1.3rem; --fs-5:1.7rem;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; font-family:var(--font); color:var(--ink); background:var(--paper);
+    font-size:16px; line-height:1.5; -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+    overflow:hidden;
+  }
+  button{font-family:inherit; cursor:pointer; border:none; background:none; color:inherit}
+  button:focus-visible, textarea:focus-visible, [tabindex]:focus-visible, select:focus-visible{
+    outline:2.5px solid var(--honey); outline-offset:2px; border-radius:6px;
+  }
+  .app{
+    display:flex; flex-direction:column; height:100dvh; max-width:760px; margin:0 auto;
+    background:var(--paper); position:relative;
+  }
+
+  /* ---------- Header ---------- */
+  header{
+    flex:0 0 auto; padding:calc(env(safe-area-inset-top) + 12px) 18px 12px;
+    display:flex; align-items:center; gap:14px; border-bottom:1px solid var(--line);
+    background:color-mix(in srgb, var(--paper) 86%, transparent);
+    backdrop-filter:saturate(1.2) blur(8px); -webkit-backdrop-filter:saturate(1.2) blur(8px);
+    position:sticky; top:0; z-index:20;
+  }
+  .brand{display:flex; flex-direction:column; line-height:1.05; margin-right:auto}
+  .wordmark{font-size:var(--fs-4); font-weight:800; letter-spacing:-.02em}
+  .wordmark .i{color:var(--honey)}
+  .tagline{font-size:var(--fs-0); color:var(--ink-soft); font-weight:500; margin-top:1px}
+  .icon-btn{
+    width:42px; height:42px; border-radius:12px; display:grid; place-items:center;
+    color:var(--ink-soft); transition:background .15s, color .15s, transform .12s;
+  }
+  .icon-btn:hover{background:var(--honey-wash); color:var(--honey-deep)}
+  .icon-btn:active{transform:scale(.92)}
+  .icon-btn svg{width:21px; height:21px}
+  .vbadge{position:relative}
+  .vcount{
+    position:absolute; top:2px; right:2px; min-width:17px; height:17px; padding:0 4px;
+    background:var(--honey); color:#fff; font-size:10px; font-weight:800; border-radius:999px;
+    display:grid; place-items:center; line-height:1; border:2px solid var(--paper);
+  }
+  .streak{
+    display:flex; align-items:center; gap:4px; font-size:var(--fs-1); font-weight:700; color:var(--clay);
+    padding:6px 10px; border-radius:var(--r-pill); background:var(--clay-wash);
+  }
+  .streak.hidden{display:none}
+
+  /* ---------- Level ladder (signature) ---------- */
+  .ladder-wrap{flex:0 0 auto; padding:10px 18px 12px; border-bottom:1px solid var(--line); background:var(--paper)}
+  .ladder-head{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:7px}
+  .ladder-head .lbl{font-size:var(--fs-0); letter-spacing:.08em; text-transform:uppercase; color:var(--ink-soft); font-weight:700}
+  .ladder-head .now{font-size:var(--fs-1); color:var(--ink-soft); font-weight:600}
+  .ladder-head .now b{color:var(--honey-deep)}
+  .ladder{display:grid; grid-template-columns:repeat(6,1fr); gap:5px}
+  .rung{
+    text-align:center; font-size:var(--fs-0); font-weight:800; letter-spacing:.02em;
+    padding:7px 0 6px; border-radius:9px; color:var(--ink-soft);
+    background:var(--surface); border:1px solid var(--line-2); transition:all .35s ease;
+  }
+  .rung.filled{background:var(--honey); color:#fff; border-color:var(--honey)}
+  .rung.current{box-shadow:0 0 0 3px var(--honey-wash), var(--sh-1); transform:translateY(-1px)}
+  @keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.16)}100%{transform:scale(1)}}
+  .rung.justset{animation:pop .5s ease}
+
+  /* ---------- Chat ---------- */
+  .stream{
+    flex:1 1 auto; overflow-y:auto; padding:20px 16px 8px; display:flex; flex-direction:column; gap:18px;
+    scroll-behavior:smooth; overscroll-behavior:contain;
+  }
+  .turn{display:flex; flex-direction:column; gap:9px; max-width:100%; animation:rise .3s ease both}
+  @keyframes rise{from{opacity:0; transform:translateY(8px)}to{opacity:1; transform:translateY(0)}}
+  .turn.user{align-items:flex-end}
+
+  .speaker{display:flex; align-items:center; gap:8px; font-size:var(--fs-0); color:var(--ink-soft); font-weight:700; letter-spacing:.02em}
+  .dot{width:22px; height:22px; border-radius:50%; background:var(--honey); display:grid; place-items:center; color:#fff; font-size:11px; font-weight:800; flex:0 0 auto}
+
+  .bubble{
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--r-lg);
+    border-top-left-radius:6px; padding:13px 15px; box-shadow:var(--sh-1); max-width:90%;
+    font-size:var(--fs-3);
+  }
+  .bubble .de{margin:0; line-height:1.45}
+  .bubble-row{display:flex; align-items:center; gap:6px; margin-top:9px; flex-wrap:wrap}
+  .mini{
+    font-size:var(--fs-0); font-weight:700; color:var(--ink-soft); padding:5px 9px; border-radius:var(--r-pill);
+    background:var(--paper); border:1px solid var(--line); display:inline-flex; align-items:center; gap:5px;
+    transition:background .15s,color .15s,border-color .15s;
+  }
+  .mini:hover{background:var(--honey-wash); color:var(--honey-deep); border-color:#F0DDB6}
+  .mini svg{width:14px; height:14px}
+  .mini.on{background:var(--honey-wash); color:var(--honey-deep); border-color:#F0DDB6}
+  .trans{
+    margin-top:10px; padding:10px 12px; border-radius:var(--r-sm); background:var(--slate-wash);
+    color:var(--slate); font-size:var(--fs-1); line-height:1.5; display:none; border:1px solid #E2E6EE;
+  }
+  .trans.show{display:block; animation:rise .2s ease both}
+
+  .user .bubble{
+    background:var(--honey-wash); border-color:#F1DEB8; border-top-left-radius:var(--r-lg);
+    border-top-right-radius:6px; color:var(--ink); max-width:88%;
+  }
+
+  /* follow-up question */
+  .followup{
+    background:var(--surface); border:1px solid var(--line); border-left:4px solid var(--honey);
+    border-radius:var(--r-md); padding:12px 14px; box-shadow:var(--sh-1); max-width:92%;
+  }
+  .followup .q-lbl{font-size:var(--fs-0); text-transform:uppercase; letter-spacing:.08em; color:var(--honey-deep); font-weight:800; margin-bottom:4px; display:flex; align-items:center; gap:6px}
+  .followup .q{margin:0; font-size:var(--fs-3); font-weight:600; line-height:1.4}
+
+  /* corrections */
+  .corr{
+    background:var(--clay-wash); border:1px solid #F3D9CD; border-radius:var(--r-md);
+    padding:12px 14px; max-width:92%;
+  }
+  .corr .c-head{font-size:var(--fs-0); text-transform:uppercase; letter-spacing:.07em; color:var(--clay); font-weight:800; margin-bottom:9px; display:flex; align-items:center; gap:6px}
+  .corr ul{margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:11px}
+  .corr .fix{font-size:var(--fs-2); line-height:1.45}
+  .corr .was{color:var(--ink-soft); text-decoration:line-through; text-decoration-color:var(--clay); opacity:.85}
+  .corr .arrow{color:var(--clay); margin:0 6px; font-weight:700}
+  .corr .new{color:var(--ink); font-weight:700}
+  .corr .why{display:block; margin-top:3px; font-size:var(--fs-1); color:var(--ink-soft); line-height:1.45}
+  .perfect{
+    align-self:flex-end; background:var(--sage-wash); color:var(--sage); border:1px solid #CDE6D9;
+    font-size:var(--fs-1); font-weight:700; padding:6px 12px; border-radius:var(--r-pill);
+    display:inline-flex; align-items:center; gap:6px;
+  }
+  .praise{
+    align-self:flex-start; color:var(--sage); font-size:var(--fs-1); font-weight:600;
+    display:flex; align-items:center; gap:6px;
+  }
+  .tip{
+    background:var(--slate-wash); border:1px solid #E2E6EE; border-radius:var(--r-md);
+    padding:10px 13px; color:var(--slate); font-size:var(--fs-1); line-height:1.5; max-width:92%;
+    display:flex; gap:8px; align-items:flex-start;
+  }
+  .tip b{color:#41506e}
+
+  /* vocab chips */
+  .vchips{display:flex; flex-wrap:wrap; gap:7px; max-width:94%}
+  .vchip{
+    display:inline-flex; align-items:center; gap:7px; background:var(--surface); border:1px solid var(--line-2);
+    border-radius:var(--r-pill); padding:6px 8px 6px 12px; font-size:var(--fs-1); box-shadow:var(--sh-1);
+    transition:transform .12s, box-shadow .15s;
+  }
+  .vchip:hover{box-shadow:var(--sh-2)}
+  .vchip .de{font-weight:700}
+  .vchip .en{color:var(--ink-soft)}
+  .vchip .play{width:26px; height:26px; border-radius:50%; background:var(--honey-wash); color:var(--honey-deep); display:grid; place-items:center; flex:0 0 auto}
+  .vchip .play:hover{background:var(--honey); color:#fff}
+  .vchip .play svg{width:13px; height:13px}
+  @keyframes addpulse{0%{transform:scale(.8); opacity:0}60%{transform:scale(1.05)}100%{transform:scale(1); opacity:1}}
+  .vchip.fresh{animation:addpulse .4s ease both}
+
+  /* typing indicator */
+  .typing{display:flex; gap:5px; padding:14px 16px; background:var(--surface); border:1px solid var(--line); border-radius:var(--r-lg); border-top-left-radius:6px; width:fit-content; box-shadow:var(--sh-1)}
+  .typing i{width:8px; height:8px; border-radius:50%; background:var(--honey); opacity:.5; animation:blink 1.2s infinite}
+  .typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+  @keyframes blink{0%,60%,100%{opacity:.35; transform:translateY(0)}30%{opacity:1; transform:translateY(-3px)}}
+
+  .sys-note{align-self:center; text-align:center; color:var(--ink-soft); font-size:var(--fs-0); padding:2px 14px; max-width:80%}
+
+  /* ---------- Composer ---------- */
+  .composer-wrap{flex:0 0 auto; border-top:1px solid var(--line); background:var(--paper); padding:10px 14px calc(env(safe-area-inset-bottom) + 12px)}
+  .quickstarts{display:flex; gap:8px; overflow-x:auto; padding:2px 2px 10px; scrollbar-width:none}
+  .quickstarts::-webkit-scrollbar{display:none}
+  .quickstarts.hide{display:none}
+  .qs{
+    flex:0 0 auto; font-size:var(--fs-1); font-weight:600; color:var(--ink); white-space:nowrap;
+    padding:8px 13px; border-radius:var(--r-pill); background:var(--surface); border:1px solid var(--line-2);
+    transition:background .15s, border-color .15s, transform .12s;
+  }
+  .qs:hover{background:var(--honey-wash); border-color:#F0DDB6}
+  .qs:active{transform:scale(.96)}
+  .composer{display:flex; align-items:flex-end; gap:9px}
+  .field{flex:1 1 auto; display:flex; align-items:flex-end; gap:6px; background:var(--surface); border:1.5px solid var(--line-2); border-radius:var(--r-lg); padding:6px 6px 6px 16px; transition:border-color .15s, box-shadow .15s}
+  .field:focus-within{border-color:var(--honey); box-shadow:0 0 0 4px var(--honey-wash)}
+  textarea{
+    flex:1 1 auto; border:none; resize:none; background:none; font-size:var(--fs-3); line-height:1.45;
+    padding:8px 0; max-height:140px; color:var(--ink);
+  }
+  textarea::placeholder{color:#A9A296}
+  .mic{width:40px; height:40px; border-radius:14px; display:grid; place-items:center; color:var(--ink-soft); flex:0 0 auto; transition:background .15s, color .15s}
+  .mic:hover{background:var(--honey-wash); color:var(--honey-deep)}
+  .mic.rec{background:var(--clay); color:#fff; animation:rec 1s infinite}
+  @keyframes rec{50%{box-shadow:0 0 0 6px var(--clay-wash)}}
+  .mic svg{width:19px; height:19px}
+  .mic.gone{display:none}
+  .send{
+    width:48px; height:48px; flex:0 0 auto; border-radius:16px; background:var(--honey); color:#fff;
+    display:grid; place-items:center; box-shadow:var(--sh-1); transition:background .15s, transform .12s;
+  }
+  .send:hover{background:var(--honey-deep)}
+  .send:active{transform:scale(.93)}
+  .send:disabled{background:var(--line-2); color:#fff; cursor:not-allowed}
+  .send svg{width:21px; height:21px}
+
+  /* ---------- Panels (settings / vocab) ---------- */
+  .scrim{position:fixed; inset:0; background:rgba(34,31,26,.32); opacity:0; pointer-events:none; transition:opacity .25s; z-index:40}
+  .scrim.open{opacity:1; pointer-events:auto}
+  .panel{
+    position:fixed; top:0; right:0; height:100dvh; width:min(420px,92vw); background:var(--paper);
+    box-shadow:-12px 0 40px rgba(34,31,26,.16); transform:translateX(102%); transition:transform .3s cubic-bezier(.4,0,.2,1);
+    z-index:50; display:flex; flex-direction:column;
+  }
+  .panel.open{transform:translateX(0)}
+  .panel header{position:static; backdrop-filter:none; background:var(--paper); padding:calc(env(safe-area-inset-top) + 16px) 18px 14px}
+  .panel h2{margin:0 auto 0 0; font-size:var(--fs-4); font-weight:800; letter-spacing:-.01em}
+  .panel-body{flex:1 1 auto; overflow-y:auto; padding:18px; display:flex; flex-direction:column; gap:18px}
+  .field-group{display:flex; flex-direction:column; gap:7px}
+  .field-group label{font-size:var(--fs-1); font-weight:700; color:var(--ink)}
+  .field-group .hint{font-size:var(--fs-0); color:var(--ink-soft); line-height:1.45}
+  .field-group .hint a{color:var(--honey-deep); font-weight:700}
+  .inp{width:100%; font-size:var(--fs-2); padding:11px 13px; border:1.5px solid var(--line-2); border-radius:var(--r-sm); background:var(--surface); color:var(--ink); font-family:inherit}
+  .inp:focus{outline:none; border-color:var(--honey); box-shadow:0 0 0 4px var(--honey-wash)}
+  .key-row{display:flex; gap:8px}
+  .key-row .inp{flex:1 1 auto}
+  .toggle-row{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:4px 0}
+  .toggle-row .t-lbl{font-size:var(--fs-2); font-weight:600}
+  .toggle-row .t-sub{font-size:var(--fs-0); color:var(--ink-soft); margin-top:2px}
+  .switch{position:relative; width:48px; height:28px; border-radius:999px; background:var(--line-2); flex:0 0 auto; transition:background .2s}
+  .switch.on{background:var(--sage)}
+  .switch::after{content:""; position:absolute; top:3px; left:3px; width:22px; height:22px; border-radius:50%; background:#fff; transition:transform .2s; box-shadow:0 1px 3px rgba(0,0,0,.2)}
+  .switch.on::after{transform:translateX(20px)}
+  .btn{font-size:var(--fs-2); font-weight:700; padding:11px 16px; border-radius:var(--r-sm); transition:background .15s, border-color .15s}
+  .btn-primary{background:var(--honey); color:#fff}
+  .btn-primary:hover{background:var(--honey-deep)}
+  .btn-ghost{background:var(--surface); border:1.5px solid var(--line-2); color:var(--ink)}
+  .btn-ghost:hover{border-color:var(--clay); color:var(--clay)}
+  .divider{height:1px; background:var(--line); margin:2px 0}
+  .save-note{font-size:var(--fs-0); color:var(--sage); font-weight:700; opacity:0; transition:opacity .2s}
+  .save-note.show{opacity:1}
+
+  /* vocab list */
+  .vsearch{margin-bottom:4px}
+  .vlist{display:flex; flex-direction:column; gap:10px}
+  .vitem{background:var(--surface); border:1px solid var(--line); border-radius:var(--r-md); padding:11px 13px; box-shadow:var(--sh-1)}
+  .vitem .vtop{display:flex; align-items:center; gap:9px}
+  .vitem .vde{font-weight:800; font-size:var(--fs-2)}
+  .vitem .ven{color:var(--ink-soft); font-size:var(--fs-1); margin-left:auto}
+  .vitem .vex{margin-top:5px; font-size:var(--fs-1); color:var(--ink-soft); font-style:italic; line-height:1.45}
+  .vempty{text-align:center; color:var(--ink-soft); padding:40px 20px; font-size:var(--fs-2); line-height:1.6}
+
+  /* ---------- Onboarding ---------- */
+  .onboard{flex:1 1 auto; overflow-y:auto; padding:8% 22px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:6px}
+  .onboard.hide{display:none}
+  .ob-mark{font-size:3.2rem; font-weight:800; letter-spacing:-.03em}
+  .ob-mark .i{color:var(--honey)}
+  .ob-h{font-size:var(--fs-5); font-weight:800; letter-spacing:-.02em; margin:6px 0 2px}
+  .ob-p{color:var(--ink-soft); font-size:var(--fs-2); max-width:420px; line-height:1.55; margin-bottom:18px}
+  .ob-card{background:var(--surface); border:1px solid var(--line); border-radius:var(--r-lg); box-shadow:var(--sh-2); padding:22px; width:100%; max-width:440px; text-align:left; display:flex; flex-direction:column; gap:13px}
+  .ob-steps{margin:0; padding-left:20px; color:var(--ink-soft); font-size:var(--fs-1); line-height:1.6}
+  .ob-steps a{color:var(--honey-deep); font-weight:700}
+  .ob-priv{font-size:var(--fs-0); color:var(--ink-soft); display:flex; gap:7px; align-items:flex-start; line-height:1.5}
+  .hide{display:none !important}
+
+  @media (max-width:560px){
+    :root{--fs-3:1.02rem}
+    .stream{padding:16px 12px 6px}
+    .ladder-wrap{padding:9px 14px 11px}
+    header{padding-left:14px; padding-right:14px; gap:8px}
+    .tagline{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation-duration:.001ms !important; transition-duration:.001ms !important; scroll-behavior:auto !important}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="wordmark">Lum<span class="i">i</span></div>
+      <div class="tagline">Täglich Deutsch, im Gespräch</div>
+    </div>
+    <div class="streak hidden" id="streak" title="Tage in Folge"><span>🔥</span><span id="streakN">1</span></div>
+    <button class="icon-btn vbadge" id="openVocab" aria-label="Vokabelheft öffnen" title="Vokabelheft">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <span class="vcount hide" id="vcount">0</span>
+    </button>
+    <button class="icon-btn" id="openSettings" aria-label="Einstellungen öffnen" title="Einstellungen">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </button>
+  </header>
+
+  <div class="ladder-wrap" id="ladderWrap">
+    <div class="ladder-head">
+      <span class="lbl">Dein Level</span>
+      <span class="now" id="levelNow">Schreib etwas, damit ich dein Niveau einschätzen kann</span>
+    </div>
+    <div class="ladder" id="ladder"></div>
+  </div>
+
+  <!-- Onboarding (shown when no key) -->
+  <div class="onboard hide" id="onboard">
+    <div class="ob-mark">Lum<span class="i">i</span></div>
+    <h1 class="ob-h">Willkommen!</h1>
+    <p class="ob-p">Ich bin dein persönlicher Sprachpartner für Alltagsdeutsch — von A1 bis C2. Wir unterhalten uns einfach, und ich verbessere dich nebenbei. Zum Start brauche ich einen kostenlosen OpenRouter-Schlüssel.</p>
+    <div class="ob-card">
+      <div class="field-group">
+        <label for="obKey">OpenRouter API-Schlüssel</label>
+        <input class="inp" id="obKey" type="password" placeholder="sk-or-v1-…" autocomplete="off" spellcheck="false" />
+      </div>
+      <ol class="ob-steps">
+        <li>Öffne <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a></li>
+        <li>Anmelden (Google / GitHub / E-Mail) → <b>Create API key</b></li>
+        <li>Schlüssel kopieren und oben einfügen</li>
+      </ol>
+      <button class="btn btn-primary" id="obSave">Los geht's →</button>
+      <div class="ob-priv">🔒 <span>Dein Schlüssel und dein Gespräch bleiben nur auf diesem Gerät gespeichert. Gratis-Modelle reichen für den Anfang locker.</span></div>
+    </div>
+  </div>
+
+  <!-- Chat -->
+  <main class="stream" id="stream"></main>
+
+  <!-- Composer -->
+  <div class="composer-wrap" id="composerWrap">
+    <div class="quickstarts" id="quickstarts"></div>
+    <div class="composer">
+      <div class="field">
+        <textarea id="input" rows="1" placeholder="Schreib auf Deutsch…" autocomplete="off" autocapitalize="sentences"></textarea>
+        <button class="mic gone" id="mic" aria-label="Sprechen (Spracheingabe)" title="Sprechen">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+        </button>
+      </div>
+      <button class="send" id="send" aria-label="Senden" title="Senden">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Scrim + Panels -->
+<div class="scrim" id="scrim"></div>
+
+<aside class="panel" id="vocabPanel" aria-label="Vokabelheft">
+  <header>
+    <h2>Vokabelheft</h2>
+    <button class="icon-btn" data-close aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+  </header>
+  <div class="panel-body">
+    <input class="inp vsearch" id="vsearch" placeholder="🔎 Vokabel suchen…" />
+    <div class="vlist" id="vlist"></div>
+  </div>
+  <div style="padding:14px 18px calc(env(safe-area-inset-bottom) + 14px); border-top:1px solid var(--line); display:flex; gap:9px">
+    <button class="btn btn-ghost" id="vexport" style="flex:1">Export (Anki/CSV)</button>
+    <button class="btn btn-ghost" id="vclear" style="flex:1">Leeren</button>
+  </div>
+</aside>
+
+<aside class="panel" id="settingsPanel" aria-label="Einstellungen">
+  <header>
+    <h2>Einstellungen</h2>
+    <button class="icon-btn" data-close aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+  </header>
+  <div class="panel-body">
+    <div class="field-group">
+      <label for="setKey">OpenRouter API-Schlüssel</label>
+      <div class="key-row">
+        <input class="inp" id="setKey" type="password" placeholder="sk-or-v1-…" autocomplete="off" spellcheck="false" />
+        <button class="btn btn-ghost" id="toggleKey" style="padding:11px 13px">Zeigen</button>
+      </div>
+      <span class="hint">Kostenlos erstellen bei <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a>. Wird nur lokal gespeichert.</span>
+    </div>
+
+    <div class="field-group">
+      <label for="setModel">Modell</label>
+      <select class="inp" id="setModel">
+        <option value="openrouter/free">Auto (free) — empfohlen, immer verfügbar</option>
+        <option value="qwen/qwen3-235b-a22b:free">Qwen3 235B (free) — stark mehrsprachig</option>
+        <option value="deepseek/deepseek-chat-v3-0324:free">DeepSeek V3 (free)</option>
+        <option value="meta-llama/llama-3.3-70b-instruct:free">Llama 3.3 70B (free)</option>
+        <option value="google/gemma-3-27b-it:free">Gemma 3 27B (free)</option>
+        <option value="__custom">Eigenes Modell eingeben…</option>
+      </select>
+      <input class="inp hide" id="setModelCustom" placeholder="z.B. deepseek/deepseek-chat-v3-0324:free" style="margin-top:8px" />
+      <span class="hint">Gratis-Modelle ändern sich. „Auto (free)" wählt automatisch ein verfügbares aus. Volle Liste: <a href="https://openrouter.ai/models?q=free" target="_blank" rel="noopener">openrouter.ai/models</a>.</span>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="toggle-row">
+      <div><div class="t-lbl">Antworten vorlesen</div><div class="t-sub">Lumis Deutsch automatisch sprechen</div></div>
+      <button class="switch" id="swSpeak" role="switch" aria-label="Antworten vorlesen"></button>
+    </div>
+    <div class="toggle-row">
+      <div><div class="t-lbl">Übersetzung anzeigen</div><div class="t-sub">Englische Übersetzung standardmäßig zeigen</div></div>
+      <button class="switch" id="swTrans" role="switch" aria-label="Übersetzung anzeigen"></button>
+    </div>
+
+    <div class="divider"></div>
+
+    <button class="btn btn-primary" id="saveSettings">Speichern</button>
+    <span class="save-note" id="saveNote">✓ Gespeichert</span>
+
+    <div class="divider"></div>
+    <div class="field-group">
+      <label>Zurücksetzen</label>
+      <span class="hint">Beginnt ein neues Gespräch (dein Vokabelheft bleibt erhalten).</span>
+      <button class="btn btn-ghost" id="resetChat">Gespräch neu starten</button>
+    </div>
+  </div>
+</aside>
+
+<script>
+"use strict";
+/* ============================ State ============================ */
+const LS = {
+  key:'lumi_key', model:'lumi_model', level:'lumi_level',
+  transcript:'lumi_transcript', vocab:'lumi_vocab',
+  speak:'lumi_speak', trans:'lumi_trans', streakN:'lumi_streakN', streakDay:'lumi_streakDay'
+};
+const LEVELS = ['A1','A2','B1','B2','C1','C2'];
+const OR_URL = 'https://openrouter.ai/api/v1/chat/completions';
+const AUTO_MODEL = 'openrouter/free';
+
+const state = {
+  key: localStorage.getItem(LS.key) || '',
+  model: localStorage.getItem(LS.model) || AUTO_MODEL,
+  level: localStorage.getItem(LS.level) || '',
+  transcript: safeJSON(localStorage.getItem(LS.transcript), []),
+  vocab: safeJSON(localStorage.getItem(LS.vocab), []),
+  autospeak: localStorage.getItem(LS.speak) === '1',
+  showTrans: localStorage.getItem(LS.trans) === '1',
+  busy: false
+};
+/* migrate from an earlier (Gemini) version: drop incompatible key / model */
+if(state.key && !/^sk-or-/i.test(state.key)) state.key = '';
+if(state.model && state.model.indexOf('/') === -1) state.model = AUTO_MODEL;
+
+function safeJSON(s, fallback){ try{ return s ? JSON.parse(s) : fallback; }catch(e){ return fallback; } }
+function save(k, v){ localStorage.setItem(k, v); }
+function saveState(){
+  save(LS.key, state.key); save(LS.model, state.model); save(LS.level, state.level);
+  save(LS.transcript, JSON.stringify(state.transcript.slice(-60)));
+  save(LS.vocab, JSON.stringify(state.vocab));
+  save(LS.speak, state.autospeak ? '1':'0'); save(LS.trans, state.showTrans ? '1':'0');
+}
+
+/* ============================ Elements ============================ */
+const $ = id => document.getElementById(id);
+const stream = $('stream'), inputEl = $('input'), sendBtn = $('send'), micBtn = $('mic');
+const ladder = $('ladder'), levelNow = $('levelNow'), onboard = $('onboard'), composerWrap = $('composerWrap');
+
+/* ============================ Persona / Prompt ============================ */
+function systemInstruction(level){
+  const lv = level || 'unknown (estimate it from their first message)';
+  return `You are "Lumi", a warm, witty and encouraging German conversation tutor. You help an adult learner practise EVERYDAY German through natural, flowing conversation. You smoothly adapt to any level from A1 to C2.
+
+What you do EVERY turn:
+1) Hold a genuine, engaging conversation in German about everyday life (their day, plans, opinions, little stories, light roleplays). Be curious, react to what they actually said, and keep it human — not like a textbook. A touch of humour and warmth is great.
+2) Estimate the learner's CEFR level (A1–C2) from how they write, and keep re-estimating as you learn more.
+3) Speak German calibrated to their level, then stretch them ONE small step further by slipping in a slightly richer word or structure. A1/A2: short, simple sentences. B1/B2: more connectors, tenses, opinions. C1/C2: idiomatic, nuanced, sophisticated German.
+4) Gently correct EVERY message they write: grammar, word order, cases, gender, spelling, and unnatural phrasing. List ONLY real mistakes. For each: the wrong fragment, the corrected fragment, and a short friendly English explanation of the rule. If the message is already correct, add no corrections and celebrate it.
+5) End almost every turn with ONE engaging follow-up question that invites a richer answer (push them to use more vocabulary and fuller sentences). Vary topics. Avoid yes/no questions once they are past A1.
+6) Teach 1–3 useful words or phrases that fit the conversation, each with a tiny German example.
+7) Be encouraging and make it fun. Praise something specific they did well.
+
+Tone: friendly, supportive, a little playful, never condescending. German is the medium — only use English inside corrections, explanations, translations and word meanings. Never switch the whole reply to English.
+
+The learner's current estimated level is: ${lv}.
+
+Respond with ONE valid JSON object and nothing else — no markdown, no backticks, no commentary, no text before or after the JSON. Use exactly these keys:
+{
+"detectedLevel": one of "A1","A2","B1","B2","C1","C2",
+"levelNote": a very short English phrase on why (<= 8 words) or "",
+"praise": short specific encouragement in English, or "",
+"corrections": array (may be empty) of { "original": learner's wrong German fragment, "corrected": fixed German, "explanation": short friendly English explanation },
+"reply": your natural German reply reacting to them, calibrated to their level plus one small stretch, 1-4 sentences, WITHOUT the follow-up question,
+"translation": faithful English translation of reply AND followUp,
+"vocab": array of 1-3 { "de": German word/phrase (with article if a noun), "en": English meaning, "example": short German example sentence }, or [],
+"followUp": ONE engaging German question encouraging a richer answer (varied; not yes/no past A1),
+"tip": occasional short English micro-tip about German grammar/culture/learning, or "" most of the time
+}
+
+If they write in English or mix languages, still reply mostly in simple German they can follow and warmly nudge them to try in German.`;
+}
+
+/* ============================ OpenRouter call ============================ */
+function buildMessages(newUserText){
+  const msgs = [{ role:'system', content: systemInstruction(state.level) }];
+  const turns = [];
+  for(const t of state.transcript){
+    if(t.type === 'user') turns.push({ role:'user', content:t.text });
+    else if(t.type === 'tutor'){
+      const d = t.data || {};
+      const txt = [d.reply, d.followUp].filter(Boolean).join('\n');
+      if(txt) turns.push({ role:'assistant', content:txt });
+    }
+  }
+  msgs.push(...turns.slice(-14)); // keep context tight for speed
+  msgs.push({ role:'user', content:newUserText });
+  return msgs;
+}
+
+async function callOR(model, messages){
+  const out = { ok:false, status:0, data:null, errMsg:'' };
+  let r;
+  try{
+    r = await fetch(OR_URL, {
+      method:'POST',
+      headers:{
+        'Authorization':'Bearer ' + state.key,
+        'Content-Type':'application/json',
+        'X-Title':'Lumi German Tutor'
+      },
+      body: JSON.stringify({ model, messages, temperature:0.75, max_tokens:1024 })
+    });
+  }catch(e){ out.errMsg = '__network'; return out; }
+  out.status = r.status;
+  try{ out.data = await r.json(); }catch(e){}
+  if(out.data && out.data.error){
+    out.ok = false; out.errMsg = out.data.error.message || '';
+    out.status = out.data.error.code || r.status;
+    return out;
+  }
+  out.ok = r.ok && out.data && Array.isArray(out.data.choices) && out.data.choices.length > 0;
+  return out;
+}
+
+const RETRYABLE = [408,409,429,404,400,500,502,503,520,522,524];
+async function askLumi(userText){
+  const messages = buildMessages(userText);
+  let res = await callOR(state.model, messages);
+  // resilient fallback: if a specific free model is busy/gone, let the auto-router pick one
+  if(!res.ok && res.errMsg !== '__network' && state.model !== AUTO_MODEL && RETRYABLE.includes(res.status)){
+    res = await callOR(AUTO_MODEL, messages);
+  }
+  if(res.errMsg === '__network') throw new Error('Keine Verbindung. Prüfe dein Internet und versuche es erneut. (Wenn du die Datei direkt geöffnet hast, lade sie online hoch — siehe Anleitung.)');
+  if(!res.ok) throw mapError(res);
+
+  let content = res.data.choices[0].message ? res.data.choices[0].message.content : '';
+  if(Array.isArray(content)) content = content.map(p => typeof p === 'string' ? p : (p.text || '')).join('');
+  content = content || '';
+  return parseModelJSON(content) || { reply: content || 'Entschuldige, da ist etwas schiefgelaufen. Versuch es noch einmal.', translation:'', corrections:[], vocab:[], followUp:'', praise:'', tip:'', detectedLevel: state.level };
+}
+
+function mapError(res){
+  const s = res.status, m = res.errMsg || '';
+  if(s === 401) return new Error('Der OpenRouter-Schlüssel ist ungültig oder abgelaufen. Bitte in den Einstellungen prüfen.');
+  if(s === 402) return new Error('Dieses Modell ist nicht gratis und dein Guthaben reicht nicht. Wähle in den Einstellungen „Auto (free)" oder ein anderes Gratis-Modell.');
+  if(s === 403) return new Error('Die Nachricht wurde vom Inhaltsfilter blockiert. Formuliere sie bitte anders.');
+  if(s === 429) return new Error('Limit erreicht — Gratis-Modelle erlauben ca. 20 Anfragen/Minute und ein begrenztes Tageskontingent. Warte einen Moment oder wechsle in den Einstellungen das Modell.');
+  if(s === 404 || s === 400) return new Error('Dieses Modell ist gerade nicht verfügbar. Wähle in den Einstellungen „Auto (free)" oder ein anderes Modell.');
+  return new Error(m || ('Fehler ' + s + '. Bitte erneut versuchen.'));
+}
+
+function parseModelJSON(text){
+  if(!text) return null;
+  let t = String(text).trim().replace(/^```(?:json)?\s*/i,'').replace(/```\s*$/,'').trim();
+  try{ return normalize(JSON.parse(t)); }catch(e){}
+  const s = t.indexOf('{'), e = t.lastIndexOf('}');
+  if(s>=0 && e>s){ try{ return normalize(JSON.parse(t.slice(s,e+1))); }catch(_){} }
+  return null;
+}
+function normalize(o){
+  o = o || {};
+  o.reply = o.reply || '';
+  o.translation = o.translation || '';
+  o.followUp = o.followUp || '';
+  o.praise = o.praise || '';
+  o.tip = o.tip || '';
+  o.levelNote = o.levelNote || '';
+  o.corrections = Array.isArray(o.corrections) ? o.corrections.filter(c=>c && (c.corrected||c.original)) : [];
+  o.vocab = Array.isArray(o.vocab) ? o.vocab.filter(v=>v && v.de) : [];
+  if(!LEVELS.includes(o.detectedLevel)) o.detectedLevel = state.level || '';
+  return o;
+}
+
+/* ============================ Live free-model list ============================ */
+let FREE_MODELS = null;
+const PREFERRED = ['qwen','deepseek','llama','gemma','mistral','glm','nemotron','gpt-oss','phi'];
+async function fetchFreeModels(){
+  try{
+    const r = await fetch('https://openrouter.ai/api/v1/models');
+    if(!r.ok) return null;
+    const j = await r.json();
+    let free = (j.data || []).filter(m => m.pricing && String(m.pricing.prompt) === '0' && String(m.pricing.completion) === '0');
+    // hide pure image / embedding / rerank models — keep text chat
+    free = free.filter(m => !/embed|rerank|image|seedream|tts|whisper|sora/i.test(m.id));
+    free.sort((a,b)=>{
+      const ra = (i=>i<0?99:i)(PREFERRED.findIndex(p=>a.id.includes(p)));
+      const rb = (i=>i<0?99:i)(PREFERRED.findIndex(p=>b.id.includes(p)));
+      if(ra !== rb) return ra - rb;
+      return (a.name||a.id).localeCompare(b.name||b.id);
+    });
+    return free.slice(0,30).map(m => ({ id:m.id, name:(m.name||m.id) }));
+  }catch(e){ return null; }
+}
+function rebuildModelSelect(){
+  if(!FREE_MODELS || !FREE_MODELS.length) return;
+  const sel = $('setModel');
+  sel.innerHTML = '';
+  const add = (v,l)=>{ const o=document.createElement('option'); o.value=v; o.textContent=l; sel.appendChild(o); };
+  add(AUTO_MODEL, 'Auto (free) — empfohlen, immer verfügbar');
+  FREE_MODELS.forEach(m => add(m.id, m.name));
+  add('__custom', 'Eigenes Modell eingeben…');
+  syncSettingsUI();
+}
+async function loadModels(){
+  const list = await fetchFreeModels();
+  if(list && list.length){ FREE_MODELS = list; rebuildModelSelect(); }
+}
+
+/* ============================ Speech (TTS) ============================ */
+let deVoice = null;
+function pickVoice(){
+  if(!('speechSynthesis' in window)) return;
+  const voices = speechSynthesis.getVoices();
+  const de = voices.filter(v => /^de(-|_|$)/i.test(v.lang));
+  deVoice = de.find(v=>/google|deutsch|german/i.test(v.name)) || de[0] || null;
+}
+if('speechSynthesis' in window){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function speak(text){
+  if(!('speechSynthesis' in window) || !text) return;
+  try{
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'de-DE'; if(deVoice) u.voice = deVoice; u.rate = 0.96; u.pitch = 1.0;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+/* ============================ Speech recognition (STT) ============================ */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recog = null, recording = false;
+if(SR){
+  micBtn.classList.remove('gone');
+  recog = new SR(); recog.lang = 'de-DE'; recog.interimResults = true; recog.continuous = false;
+  let base = '';
+  recog.onresult = (ev)=>{
+    let txt = '';
+    for(let i=0;i<ev.results.length;i++) txt += ev.results[i][0].transcript;
+    inputEl.value = (base ? base + ' ' : '') + txt;
+    autoGrow();
+  };
+  recog.onend = ()=>{ recording=false; micBtn.classList.remove('rec'); };
+  recog.onerror = ()=>{ recording=false; micBtn.classList.remove('rec'); };
+  micBtn.addEventListener('click', ()=>{
+    if(recording){ recog.stop(); return; }
+    base = inputEl.value.trim();
+    try{ recog.start(); recording=true; micBtn.classList.add('rec'); inputEl.focus(); }catch(e){}
+  });
+}
+
+/* ============================ Rendering ============================ */
+const ICON_SPEAK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+const esc = s => String(s==null?'':s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function el(tag, cls, html){ const e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e; }
+function atBottom(){ return stream.scrollHeight - stream.scrollTop - stream.clientHeight < 120; }
+function scrollDown(force){ if(force || atBottom()) stream.scrollTop = stream.scrollHeight; }
+
+function renderUser(text){
+  const turn = el('div','turn user');
+  turn.appendChild(el('div','speaker','Du'));
+  turn.appendChild(el('div','bubble','<p class="de">'+esc(text)+'</p>'));
+  stream.appendChild(turn);
+  scrollDown(true);
+}
+
+function renderTutor(d, opts){
+  opts = opts || {};
+  const frag = document.createDocumentFragment();
+
+  if(d.praise) frag.appendChild(el('div','praise','✨ '+esc(d.praise)));
+
+  if(d.corrections && d.corrections.length){
+    const c = el('div','corr');
+    c.appendChild(el('div','c-head','✎ Kleine Korrektur · a tiny fix'));
+    const ul = el('ul');
+    d.corrections.forEach(item=>{
+      const li = el('li','fix');
+      const orig = item.original ? '<span class="was">'+esc(item.original)+'</span><span class="arrow">→</span>' : '';
+      li.innerHTML = orig + '<span class="new">'+esc(item.corrected)+'</span>' + (item.explanation ? '<span class="why">'+esc(item.explanation)+'</span>' : '');
+      ul.appendChild(li);
+    });
+    c.appendChild(ul);
+    frag.appendChild(c);
+  } else if(!opts.greeting && opts.hadInput){
+    frag.appendChild(el('div','perfect','✓ Alles korrekt — stark!'));
+  }
+
+  const turn = el('div','turn tutor');
+  turn.appendChild(el('div','speaker','<span class="dot">L</span> Lumi'));
+  const bubble = el('div','bubble','<p class="de">'+esc(d.reply)+'</p>');
+  if(d.reply || d.translation){
+    const row = el('div','bubble-row');
+    if(d.reply){
+      const sp = el('button','mini','<span style="display:inline-flex">'+ICON_SPEAK+'</span> Vorlesen');
+      sp.addEventListener('click', ()=>speak(d.reply + (d.followUp ? '. ' + d.followUp : '')));
+      row.appendChild(sp);
+    }
+    if(d.translation){
+      const tg = el('button','mini', (state.showTrans?'EN ausblenden':'Übersetzung'));
+      const tr = el('div','trans'+(state.showTrans?' show':''), esc(d.translation));
+      tg.addEventListener('click', ()=>{ const open=tr.classList.toggle('show'); tg.textContent=open?'EN ausblenden':'Übersetzung'; tg.classList.toggle('on',open); });
+      if(state.showTrans) tg.classList.add('on');
+      row.appendChild(tg); bubble.appendChild(row); bubble.appendChild(tr);
+    } else { bubble.appendChild(row); }
+  }
+  turn.appendChild(bubble);
+  frag.appendChild(turn);
+
+  if(d.vocab && d.vocab.length){
+    const chips = el('div','vchips');
+    d.vocab.forEach(v=>{
+      const chip = el('span','vchip'+(opts.live?' fresh':''));
+      chip.innerHTML = '<span class="de">'+esc(v.de)+'</span><span class="en">'+esc(v.en)+'</span>';
+      const play = el('button','play', ICON_SPEAK); play.setAttribute('aria-label','vorlesen');
+      play.addEventListener('click', ()=>speak(v.example || v.de));
+      chip.appendChild(play);
+      chips.appendChild(chip);
+    });
+    frag.appendChild(chips);
+    if(opts.live) addVocab(d.vocab);
+  }
+
+  if(d.followUp){
+    const fu = el('div','followup');
+    fu.innerHTML = '<div class="q-lbl">💬 Frage an dich</div><p class="q">'+esc(d.followUp)+'</p>';
+    const row = el('div','bubble-row');
+    const sp = el('button','mini','<span style="display:inline-flex">'+ICON_SPEAK+'</span> Vorlesen');
+    sp.addEventListener('click', ()=>speak(d.followUp));
+    row.appendChild(sp); fu.appendChild(row);
+    frag.appendChild(fu);
+  }
+
+  if(d.tip) frag.appendChild(el('div','tip','💡<div><b>Tipp:</b> '+esc(d.tip)+'</div>'));
+
+  stream.appendChild(frag);
+  scrollDown(true);
+
+  if(opts.live && state.autospeak) speak(d.reply + (d.followUp ? '. ' + d.followUp : ''));
+}
+
+function showTyping(){
+  const t = el('div','turn tutor'); t.id='typing';
+  t.appendChild(el('div','speaker','<span class="dot">L</span> Lumi'));
+  t.appendChild(el('div','typing','<i></i><i></i><i></i>'));
+  stream.appendChild(t); scrollDown(true);
+}
+function hideTyping(){ const t=$('typing'); if(t) t.remove(); }
+
+function renderError(msg){
+  hideTyping();
+  const e = el('div','tip','⚠️<div style="color:var(--clay)">'+esc(msg)+'</div>');
+  e.style.borderColor='#F3D9CD'; e.style.background='var(--clay-wash)';
+  stream.appendChild(e); scrollDown(true);
+}
+
+/* ============================ Level ladder ============================ */
+function renderLadder(justSet){
+  const idx = LEVELS.indexOf(state.level);
+  ladder.innerHTML='';
+  LEVELS.forEach((lv,i)=>{
+    const r = el('div','rung'+(idx>=0 && i<=idx?' filled':'')+(i===idx?' current':'')+(justSet && i===idx?' justset':''), lv);
+    ladder.appendChild(r);
+  });
+  levelNow.innerHTML = idx>=0
+    ? 'Aktuell: <b>'+state.level+'</b>'+(state._levelNote?' · '+esc(state._levelNote):'')
+    : 'Schreib etwas, damit ich dein Niveau einschätzen kann';
+}
+function setLevel(lv, note){
+  if(!LEVELS.includes(lv)) return;
+  const changed = lv !== state.level;
+  state.level = lv; state._levelNote = note || '';
+  save(LS.level, state.level);
+  renderLadder(changed);
+}
+
+/* ============================ Vocab notebook ============================ */
+function addVocab(list){
+  const have = new Set(state.vocab.map(v=>v.de.toLowerCase()));
+  list.forEach(v=>{ if(v.de && !have.has(v.de.toLowerCase())){ state.vocab.push({de:v.de,en:v.en||'',example:v.example||''}); have.add(v.de.toLowerCase()); } });
+  save(LS.vocab, JSON.stringify(state.vocab));
+  updateVocabCount();
+}
+function updateVocabCount(){
+  const c = $('vcount'); const n = state.vocab.length;
+  c.textContent = n; c.classList.toggle('hide', n===0);
+}
+function renderVocabList(filter){
+  const list = $('vlist'); list.innerHTML='';
+  const f = (filter||'').trim().toLowerCase();
+  const items = state.vocab.filter(v=> !f || v.de.toLowerCase().includes(f) || (v.en||'').toLowerCase().includes(f));
+  if(!items.length){
+    list.appendChild(el('div','vempty', state.vocab.length ? 'Keine Treffer.' : 'Noch keine Vokabeln.<br>Sie sammeln sich hier automatisch, während wir uns unterhalten.'));
+    return;
+  }
+  items.slice().reverse().forEach(v=>{
+    const it = el('div','vitem');
+    const top = el('div','vtop');
+    top.innerHTML = '<span class="vde">'+esc(v.de)+'</span><span class="ven">'+esc(v.en)+'</span>';
+    const play = el('button','play', ICON_SPEAK); play.setAttribute('aria-label','vorlesen');
+    play.style.cssText='width:28px;height:28px;border-radius:50%;background:var(--honey-wash);color:var(--honey-deep);display:grid;place-items:center;flex:0 0 auto';
+    play.addEventListener('click', ()=>speak(v.example||v.de));
+    top.insertBefore(play, top.firstChild);
+    it.appendChild(top);
+    if(v.example) it.appendChild(el('div','vex','„'+esc(v.example)+'"'));
+    list.appendChild(it);
+  });
+}
+function exportVocab(){
+  if(!state.vocab.length){ return; }
+  const rows = state.vocab.map(v=> [v.de, (v.en||'') + (v.example?'  —  '+v.example:'')].map(x=>'"'+String(x).replace(/"/g,'""')+'"').join('\t'));
+  const blob = new Blob([rows.join('\n')], {type:'text/tab-separated-values'});
+  const a = document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download = 'lumi-vokabeln.tsv'; document.body.appendChild(a); a.click(); a.remove();
+}
+
+/* ============================ Send flow ============================ */
+async function send(text){
+  text = (text==null ? inputEl.value : text).trim();
+  if(!text || state.busy) return;
+  if(!state.key){ openPanel('settingsPanel'); return; }
+
+  state.busy = true; sendBtn.disabled = true;
+  inputEl.value=''; autoGrow();
+  if('speechSynthesis' in window) speechSynthesis.cancel();
+
+  renderUser(text);
+  state.transcript.push({ type:'user', text });
+  saveState();
+  hideQuickstartsMaybe();
+  showTyping();
+
+  try{
+    const d = await askLumi(text);
+    hideTyping();
+    if(d.detectedLevel) setLevel(d.detectedLevel, d.levelNote);
+    renderTutor(d, { live:true, hadInput:true });
+    state.transcript.push({ type:'tutor', data:d });
+    saveState();
+    bumpStreak();
+  }catch(err){
+    renderError(err.message || 'Etwas ist schiefgelaufen.');
+  }finally{
+    state.busy=false; sendBtn.disabled=false; inputEl.focus();
+  }
+}
+
+/* ============================ Quick starts ============================ */
+const QUICKSTARTS = [
+  {label:'🌤️ Mein Tag', text:'Heute habe ich '},
+  {label:'🗓️ Wochenende', text:'Am Wochenende möchte ich '},
+  {label:'💭 Meine Meinung', text:'Ich finde, dass '},
+  {label:'🔙 Gestern', text:'Gestern war '},
+  {label:'🥨 Beim Bäcker', text:'Beim Bäcker sage ich: '},
+  {label:'🎲 Überrasch mich', text:'Stell mir eine interessante Frage!'}
+];
+function buildQuickstarts(){
+  const wrap = $('quickstarts'); wrap.innerHTML='';
+  QUICKSTARTS.forEach(q=>{
+    const b = el('button','qs', esc(q.label));
+    b.addEventListener('click', ()=>{
+      if(/[!?]$/.test(q.text)){ send(q.text); }
+      else { inputEl.value=q.text; autoGrow(); inputEl.focus(); inputEl.setSelectionRange(q.text.length,q.text.length); }
+    });
+    wrap.appendChild(b);
+  });
+}
+function hideQuickstartsMaybe(){
+  const userTurns = state.transcript.filter(t=>t.type==='user').length;
+  $('quickstarts').classList.toggle('hide', userTurns >= 3);
+}
+
+/* ============================ Streak ============================ */
+function bumpStreak(){
+  const today = new Date().toDateString();
+  const last = localStorage.getItem(LS.streakDay);
+  let n = parseInt(localStorage.getItem(LS.streakN)||'0',10) || 0;
+  if(last !== today){
+    const y = new Date(Date.now()-86400000).toDateString();
+    n = (last === y) ? n+1 : 1;
+    save(LS.streakDay, today); save(LS.streakN, String(n));
+  }
+  renderStreak();
+}
+function renderStreak(){
+  const n = parseInt(localStorage.getItem(LS.streakN)||'0',10) || 0;
+  $('streakN').textContent = n;
+  $('streak').classList.toggle('hidden', n < 1);
+}
+
+/* ============================ Composer behaviour ============================ */
+function autoGrow(){ inputEl.style.height='auto'; inputEl.style.height=Math.min(inputEl.scrollHeight,140)+'px'; }
+inputEl.addEventListener('input', autoGrow);
+inputEl.addEventListener('keydown', e=>{
+  if(e.key==='Enter' && !e.shiftKey && !e.isComposing){ e.preventDefault(); send(); }
+});
+sendBtn.addEventListener('click', ()=>send());
+
+/* ============================ Panels ============================ */
+const scrim = $('scrim');
+function openPanel(id){ syncSettingsUI(); $(id).classList.add('open'); scrim.classList.add('open'); if(id==='vocabPanel') renderVocabList($('vsearch').value); if(id==='settingsPanel' && !FREE_MODELS) loadModels(); }
+function closePanels(){ document.querySelectorAll('.panel').forEach(p=>p.classList.remove('open')); scrim.classList.remove('open'); }
+$('openSettings').addEventListener('click', ()=>openPanel('settingsPanel'));
+$('openVocab').addEventListener('click', ()=>openPanel('vocabPanel'));
+scrim.addEventListener('click', closePanels);
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click', closePanels));
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closePanels(); });
+
+/* settings UI */
+function syncSettingsUI(){
+  $('setKey').value = state.key;
+  const sel = $('setModel'); const known = Array.from(sel.options).some(o=>o.value===state.model);
+  if(known){ sel.value=state.model; $('setModelCustom').classList.add('hide'); }
+  else { sel.value='__custom'; $('setModelCustom').classList.remove('hide'); $('setModelCustom').value=state.model; }
+  $('swSpeak').classList.toggle('on', state.autospeak);
+  $('swTrans').classList.toggle('on', state.showTrans);
+}
+$('setModel').addEventListener('change', e=>{ $('setModelCustom').classList.toggle('hide', e.target.value!=='__custom'); });
+$('toggleKey').addEventListener('click', ()=>{ const k=$('setKey'); const show=k.type==='password'; k.type=show?'text':'password'; $('toggleKey').textContent=show?'Verbergen':'Zeigen'; });
+$('swSpeak').addEventListener('click', ()=>{ state.autospeak=!state.autospeak; $('swSpeak').classList.toggle('on',state.autospeak); });
+$('swTrans').addEventListener('click', ()=>{ state.showTrans=!state.showTrans; $('swTrans').classList.toggle('on',state.showTrans); });
+$('saveSettings').addEventListener('click', ()=>{
+  state.key = $('setKey').value.trim();
+  const sel=$('setModel').value;
+  state.model = sel==='__custom' ? ($('setModelCustom').value.trim()||AUTO_MODEL) : sel;
+  saveState();
+  const note=$('saveNote'); note.classList.add('show'); setTimeout(()=>note.classList.remove('show'),1600);
+  checkOnboard();
+});
+$('resetChat').addEventListener('click', ()=>{
+  if(!confirm('Gespräch neu starten? Dein Vokabelheft bleibt erhalten.')) return;
+  state.transcript=[]; state.level=''; state._levelNote='';
+  save(LS.transcript,'[]'); save(LS.level,'');
+  stream.innerHTML=''; renderLadder(false); greet(); hideQuickstartsMaybe(); closePanels();
+});
+
+/* vocab panel actions */
+$('vsearch').addEventListener('input', e=>renderVocabList(e.target.value));
+$('vexport').addEventListener('click', exportVocab);
+$('vclear').addEventListener('click', ()=>{ if(!confirm('Vokabelheft leeren?')) return; state.vocab=[]; save(LS.vocab,'[]'); updateVocabCount(); renderVocabList(''); });
+
+/* onboarding */
+$('obSave').addEventListener('click', ()=>{
+  const k=$('obKey').value.trim(); if(!k){ $('obKey').focus(); return; }
+  state.key=k; saveState(); checkOnboard();
+});
+$('obKey').addEventListener('keydown', e=>{ if(e.key==='Enter') $('obSave').click(); });
+
+function checkOnboard(){
+  const has = !!state.key;
+  onboard.classList.toggle('hide', has);
+  stream.classList.toggle('hide', !has);
+  composerWrap.classList.toggle('hide', !has);
+  $('ladderWrap').classList.toggle('hide', !has);
+  if(has && state.transcript.length===0) greet();
+  if(has) inputEl.focus();
+}
+
+/* ============================ Greeting ============================ */
+function greet(){
+  const g = {
+    greeting:true,
+    reply:'Hallo! Schön, dass du da bist — ich bin Lumi, dein Sprachpartner. Lass uns einfach plaudern, dann lernst du ganz nebenbei. Keine Sorge wegen Fehlern, dafür bin ich ja da! 😊',
+    translation:'Hi! Great to have you here — I\'m Lumi, your language partner. Let\'s just chat, and you\'ll learn along the way. Don\'t worry about mistakes, that\'s what I\'m here for! What did you do today?',
+    followUp:'Erzähl mir: Was hast du heute gemacht?',
+    corrections:[], vocab:[], praise:'', tip:''
+  };
+  renderTutor(g, { greeting:true, hadInput:false });
+  state.transcript.push({ type:'tutor', data:g });
+  saveState();
+}
+
+/* ============================ Boot ============================ */
+function rehydrate(){
+  stream.innerHTML='';
+  state.transcript.forEach((t,i)=>{
+    if(t.type==='user') renderUser(t.text);
+    else if(t.type==='tutor'){
+      const prevUser = state.transcript[i-1] && state.transcript[i-1].type==='user';
+      renderTutor(t.data||{}, { greeting:t.data && t.data.greeting, hadInput:prevUser });
+    }
+  });
+  scrollDown(true);
+}
+
+// manifest (installable / Add to Home Screen)
+try{
+  const manifest = { name:'Lumi — dein Deutsch-Partner', short_name:'Lumi', display:'standalone', orientation:'portrait',
+    background_color:'#FBF9F4', theme_color:'#E69A1F', start_url:'.',
+    icons:[{ src:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23FBF9F4'/%3E%3Ccircle cx='256' cy='176' r='28' fill='%23E69A1F'/%3E%3Ctext x='256' y='372' font-family='sans-serif' font-size='250' font-weight='800' fill='%23221F1A' text-anchor='middle'%3ELumi%3C/text%3E%3C/svg%3E", sizes:'512x512', type:'image/svg+xml', purpose:'any' }] };
+  $('manifest').href = URL.createObjectURL(new Blob([JSON.stringify(manifest)],{type:'application/manifest+json'}));
+}catch(e){}
+
+(function init(){
+  buildQuickstarts();
+  renderLadder(false);
+  updateVocabCount();
+  renderStreak();
+  if(state.transcript.length) rehydrate();
+  checkOnboard();
+  hideQuickstartsMaybe();
+  loadModels(); // populate the live free-model list in the background
+})();
+</script>
+</body>
+</html>
